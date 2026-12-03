@@ -10,15 +10,6 @@ Age Server - Launcher Companion (formerly *Age Server - Launcher Companion*) aim
 
 *Note: It is [suspected](https://github.com/luskaner/ageServerLauncherCompanion/issues/9) `Age3FakeOnline.dll` is not actually needed*.
 
-## Configuration assistant library
-
-`config-assistant/` is the Go module with the configuration assistant's logic:
-the wizard's state machine, the signature- and hash-verified downloads, and the
-emulator and launcher writers. It is a library, not an application: the window
-that uses it lives in the [ageServer](https://github.com/luskaner/ageServer)
-repository under `gui/config-assistant`, and consumes the module by
-pseudo-version.
-
 ## Minimum system requirements
 
 * [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) (*it is very likely you have it installed already*).
@@ -491,7 +482,6 @@ Before staring make sure to clone the repo with submodules and install `vcpkg` s
 
 * Release Build: `msbuild /m /p:Configuration=Release`
 * Debug Build:  `msbuild /m /p:Configuration=Debug`
-* Game templates: The fenced blocks above are generated from `config-assistant/templates/files`. After changing a language list, a DLC list, the achievements or an INI template, run `go generate ./...` in `config-assistant` to rewrite them; `go test ./...` fails while this README is out of date.
 * Release workflow: See [Github Workflow](https://github.com/luskaner/ageServerLauncherCompanion/blob/main/.github/workflows/release.yml)
   
 </details>

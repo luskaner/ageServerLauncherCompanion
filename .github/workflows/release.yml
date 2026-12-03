@@ -10,9 +10,8 @@ permissions:
 
 jobs:
   # The DLLs are built here, without checksums, signing or publishing: the
-  # release job hashes and signs them. The configuration assistant is its own
-  # repository and application now, so this release neither builds nor embeds
-  # it.
+  # release job hashes and signs them. The configuration assistant lives in the
+  # ageServer repository now, so this release neither builds nor embeds it.
   build-dlls:
     runs-on: windows-latest
 
