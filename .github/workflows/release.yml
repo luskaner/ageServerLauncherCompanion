@@ -9,7 +9,11 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  # The DLLs are built here, without checksums, signing or publishing: the
+  # release job hashes and signs them. The configuration assistant is its own
+  # repository and application now, so this release neither builds nor embeds
+  # it.
+  build-dlls:
     runs-on: windows-latest
 
     steps:
@@ -26,11 +30,6 @@ jobs:
 
     - name: Build Debug
       run: msbuild /m /p:Configuration=Debug
-
-    - uses: crazy-max/ghaction-import-gpg@v6
-      with:
-        gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
-        passphrase: ${{ secrets.PASSPHRASE }}
 
     - name: Package DLL files
       shell: pwsh
@@ -55,26 +54,72 @@ jobs:
           }
 
           Compress-Archive -Path "$folder\*.dll" -DestinationPath "$folder\${repo}_full_$($c.Variant)_$tag.zip"
-
-          $hashes = @()
-          foreach ($file in (Get-ChildItem -Path $folder -Filter *.zip)) {
-            $hash = Get-FileHash -Path $file.FullName -Algorithm SHA256
-            $hashes += "$($hash.Hash) $($file.Name)"
-          }
-          $sumsFile = "$folder\${repo}_checksums_$($c.Variant)_$tag.txt"
-          $hashes | Out-File -FilePath $sumsFile
-          gpg --output "$sumsFile.sig" --detach-sign $sumsFile
         }
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: dlls
+        path: |
+          x64/Release/*.zip
+          x64/Debug/*.zip
+        if-no-files-found: error
+
+  # Flattens the two variants, hashes the full archives and signs the checksum
+  # lists. The assistant used to be built on macOS and injected into the full
+  # archives here; it no longer belongs to this repository's release.
+  build-release:
+    needs: build-dlls
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: dlls
+        path: dlls
+
+    - name: Collect the archives
+      run: |
+        set -euo pipefail
+        mkdir -p dist
+        cp dlls/x64/Release/*.zip dlls/x64/Debug/*.zip dist/
+
+    - name: Import GPG key
+      uses: crazy-max/ghaction-import-gpg@v6
+      with:
+        gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+        passphrase: ${{ secrets.PASSPHRASE }}
+
+    - name: Hash and sign the release
+      working-directory: dist
+      run: |
+        set -euo pipefail
+        repo="ageServerLauncherCompanion"
+        tag="${GITHUB_REF_NAME}"
+        shasum -a 256 ${repo}_full_release_*.zip | awk '{print $1" "$2}' > "${repo}_checksums_release_${tag}.txt"
+        shasum -a 256 ${repo}_full_debug_*.zip | awk '{print $1" "$2}' > "${repo}_checksums_debug_${tag}.txt"
+        for file in "${repo}_checksums_release_${tag}.txt" "${repo}_checksums_debug_${tag}.txt"; do
+          gpg --batch --yes --output "$file.sig" --detach-sign "$file"
+        done
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: release
+        path: dist/
+        if-no-files-found: error
+
+  publish:
+    needs: build-release
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: release
+        path: dist
 
     - uses: softprops/action-gh-release@v2
       with:
         token: ${{ secrets.GITHUB_TOKEN }}
-        files: |
-          x64/Release/*.zip
-          x64/Release/*_checksums_*.txt
-          x64/Release/*_checksums_*.sig
-          x64/Debug/*.zip
-          x64/Debug/*_checksums_*.txt
-          x64/Debug/*_checksums_*.sig
+        files: dist/*
         draft: true
         generate_release_notes: true
