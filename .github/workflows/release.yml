@@ -13,7 +13,10 @@ jobs:
   # release job hashes and signs them. The configuration assistant lives in the
   # ageServer repository now, so this release neither builds nor embeds it.
   build-dlls:
-    runs-on: windows-latest
+    # Pinned to the VS2022 image: the projects use PlatformToolset v143 so the
+    # DLLs keep running on Windows 7, and windows-latest may default to a newer
+    # Visual Studio without that toolset.
+    runs-on: windows-2022
 
     steps:
     - uses: actions/checkout@v4

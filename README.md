@@ -49,7 +49,7 @@ You will need to use a custom launcher that either emulates Steam or Xbox Live (
 There are multiple Steam emulators you can use, however, the only one tested is the continuation of the so-called [Goldberg Emulator](https://gitlab.com/Mr_Goldberg/goldberg_emulator) hosted [here](https://github.com/Detanup01/gbe_fork).
 
 Here are the basic steps suposing you are using Windows:
-1. Download the latest stable [emu-win-release.7z](https://github.com/Detanup01/gbe_fork/releases/latest/download/emu-win-release.7z).
+1. Download the latest stable [emu-win-release-vs22.7z](https://github.com/Detanup01/gbe_fork/releases/latest/download/emu-win-release-vs22.7z). *The VS2022 build is the one that runs on Windows 7; the VS2026 build targets Windows 10 and later.*
 2. Uncompress it in a temporary directory (*to be deleted later*).
 3. Copy these files residing in `release\steamclient_experimental` to your preferred folder **outside the game's directory itself**:
    * `steamclient.dll`
@@ -59,6 +59,19 @@ Here are the basic steps suposing you are using Windows:
 4. Create the subdirectory `dlls`, `steam_settings` and `saves` where the other files reside.
 5. Copy into `dlls` the common ones you want.
 6. Follow game-specific steps.
+
+#### Windows 7 and XInput
+
+The VS2022 emulator imports `xinput1_4.dll`, which only exists from Windows 8 on. Windows 7 ships `xinput1_3.dll` instead. Both export `XInputGetState` and `XInputSetState` at the same ordinals, and the emulator imports them by ordinal, so a renamed copy is enough.
+
+On Windows 7:
+
+1. Open `C:\Windows\System32`.
+2. Copy `xinput1_3.dll`.
+3. Paste the copy into the folder holding the game's executable (*next to* the `.exe`, for example `...\steamapps\common\AoE2DE`).
+4. Rename the copy to `xinput1_4.dll`.
+
+The DLL has to be next to the game's executable, not in the emulator folder: the loader injects `steamclient64.dll` into the game process, and Windows resolves its imports through the game executable's folder. The configuration assistant does this automatically when it runs on Windows 7. Windows 8 and later already have `xinput1_4.dll` and need nothing.
 
 #### Age of Empires: Definitive Edition
 
@@ -191,7 +204,7 @@ local_save_path=saves
       * `Executable`:  `Drive:\Path\To\steamclient_loader_x64.exe`.
       * `Path`: `Drive:\Path\To\SteamLibrary\steamapps\common\AoE2DE`
 
-*Note: Up-to-date as of 22/09/2026 and using release `Release 2026 09 16 (2) (VS26 FIX)`*.
+*Note: Up-to-date as of 22/09/2026 and using the VS2022 emulator build (`emu-win-release-vs22.7z`)*.
 </details>
 
 #### Age of Empires III: Definitive Edition
