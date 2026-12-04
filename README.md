@@ -12,7 +12,9 @@ Age Server - Launcher Companion (formerly *Age Server - Launcher Companion*) aim
 
 ## Minimum system requirements
 
-* [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) (*it is very likely you have it installed already*).
+* [Microsoft Visual C++ 2015-2022 Redistributable (x64) 14.44.35211](https://aka.ms/vs/17/release/vc_redist.x64.exe) (*it is very likely you have it installed already*).
+  This is the last build that installs on Windows 7 SP1. The newer VS2026 (14.5x) redistributable requires Windows 10 or later, so Windows 7
+  users must use this link instead of the general "latest" one.
 
 *Note: It is assumed the requirements for the game itself are met too*.
 
