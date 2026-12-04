@@ -17,6 +17,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "AgeFakeHostsCerts", "age\Fa
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FakeSignKey", "age\FakeSignKey\FakeSignKey.vcxproj", "{A1B2C3D4-E5F6-7890-ABCD-1234567890AB}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "xinput1_4", "xinput\xinput1_4.vcxproj", "{7E1B6B2E-3E5A-4C0D-9C1E-2B5A6C7D8E9F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -39,6 +41,10 @@ Global
 		{A1B2C3D4-E5F6-7890-ABCD-1234567890AB}.Debug|x64.Build.0 = Debug|x64
 		{A1B2C3D4-E5F6-7890-ABCD-1234567890AB}.Release|x64.ActiveCfg = Release|x64
 		{A1B2C3D4-E5F6-7890-ABCD-1234567890AB}.Release|x64.Build.0 = Release|x64
+		{7E1B6B2E-3E5A-4C0D-9C1E-2B5A6C7D8E9F}.Debug|x64.ActiveCfg = Debug|x64
+		{7E1B6B2E-3E5A-4C0D-9C1E-2B5A6C7D8E9F}.Debug|x64.Build.0 = Debug|x64
+		{7E1B6B2E-3E5A-4C0D-9C1E-2B5A6C7D8E9F}.Release|x64.ActiveCfg = Release|x64
+		{7E1B6B2E-3E5A-4C0D-9C1E-2B5A6C7D8E9F}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

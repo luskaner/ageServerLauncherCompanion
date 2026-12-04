@@ -46,6 +46,12 @@ jobs:
           $folder = $c.Folder
 
           foreach ($file in (Get-ChildItem -Path $folder -Filter *.dll)) {
+            # The XInput forwarder keeps its exact name: the assistant copies
+            # it next to the game executable, where Windows looks it up as
+            # xinput1_4.dll.
+            if ($file.Name -ieq 'xinput1_4.dll') {
+              continue
+            }
             $fileVersion = (Get-Item $file.FullName).VersionInfo.FileVersion
             $newName = "${repo}_$($file.BaseName)_$($c.Variant)_$fileVersion.dll"
             Rename-Item -Path $file.FullName -NewName $newName

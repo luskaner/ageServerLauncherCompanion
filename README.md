@@ -64,16 +64,19 @@ Here are the basic steps suposing you are using Windows:
 
 #### Windows 7 and XInput
 
-The VS2022 emulator imports `xinput1_4.dll`, which only exists from Windows 8 on. Windows 7 ships `xinput1_3.dll` instead. Both export `XInputGetState` and `XInputSetState` at the same ordinals, and the emulator imports them by ordinal, so a renamed copy is enough.
+The VS2022 emulator imports `xinput1_4.dll`, which Microsoft only ships as a system component from Windows 8 on. It never published XInput 1.4 for Windows 7 and does not allow redistributing the Windows 8+ DLL, so there is no official file to download.
+
+This repository builds its own `xinput1_4.dll` (source in `xinput/xinput1_4.c`) and publishes it in the signed full release. It is a forwarder: it exposes the XInput 1.4 names and ordinals and forwards every call to XInput 1.3 (`xinput1_3.dll`), the version Windows 7 has. It is not a system DLL renamed and passed off as another one.
 
 On Windows 7:
 
-1. Open `C:\Windows\System32`.
-2. Copy `xinput1_3.dll`.
-3. Paste the copy into the folder holding the game's executable (*next to* the `.exe`, for example `...\steamapps\common\AoE2DE`).
-4. Rename the copy to `xinput1_4.dll`.
+1. Download the companion's full release and open its archive.
+2. Take `xinput1_4.dll` from the archive.
+3. Put it in the folder holding the game's executable (*next to* the `.exe`, for example `...\steamapps\common\AoE2DE`).
 
-The DLL has to be next to the game's executable, not in the emulator folder: the loader injects `steamclient64.dll` into the game process, and Windows resolves its imports through the game executable's folder. The configuration assistant does this automatically when it runs on Windows 7. Windows 8 and later already have `xinput1_4.dll` and need nothing.
+The DLL has to be next to the game's executable, not in the emulator folder: the loader injects `steamclient64.dll` into the game process, and Windows resolves its imports through the game executable's folder. The configuration assistant does this automatically when it runs on Windows 7, taking the DLL from the full release it already downloads and verifies. Windows 8 and later already have `xinput1_4.dll` and need nothing.
+
+The forwarder needs XInput 1.3, which the [DirectX End-User Runtime](https://www.microsoft.com/download/details.aspx?id=35) installs on Windows 7; most game installers do it too.
 
 #### Age of Empires: Definitive Edition
 
